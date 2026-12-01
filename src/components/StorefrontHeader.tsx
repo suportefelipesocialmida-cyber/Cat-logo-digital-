@@ -1,0 +1,164 @@
+import React from 'react';
+import { Clock, Menu, PlusCircle, ShieldCheck, ShoppingBag } from 'lucide-react';
+import type { StoreConfig } from '../types/catalog';
+import { formatBRL } from '../utils/catalogEngine';
+
+interface StorefrontHeaderProps {
+  store: StoreConfig;
+  cartCount: number;
+  onOpenMenu: () => void;
+  onOpenManager: () => void;
+  onOpenCart: () => void;
+}
+
+export const StorefrontHeader: React.FC<StorefrontHeaderProps> = ({
+  store,
+  cartCount,
+  onOpenMenu,
+  onOpenManager,
+  onOpenCart,
+}) => {
+  return (
+    <header className="bg-white border-b border-slate-200/80">
+      {/* Top deep bluish-purple / dark indigo-navy facade banner */}
+      <div
+        className="relative overflow-hidden text-white"
+        style={{
+          background:
+            'linear-gradient(135deg, #161340 0%, #231B59 52%, #2E2270 100%)',
+        }}
+      >
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 opacity-25"
+          style={{
+            backgroundImage:
+              'radial-gradient(circle at 20% 20%, rgba(165, 180, 252, 0.3) 0%, transparent 50%), radial-gradient(circle at 82% 72%, rgba(139, 92, 246, 0.25) 0%, transparent 45%)',
+          }}
+        />
+
+        <div className="relative mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+          {/* Top Bar matching reference storefront */}
+          <div className="flex items-center justify-between gap-4 pt-3.5 pb-3 border-b border-white/10">
+            <div className="flex items-center gap-3 shrink-0">
+              <button
+                type="button"
+                onClick={onOpenMenu}
+                aria-label="Abrir menu de categorias"
+                className="min-w-[40px] min-h-[40px] -ml-1.5 rounded-lg flex items-center justify-center text-white/90 hover:text-white hover:bg-white/10 transition-colors"
+              >
+                <Menu className="w-5 h-5" aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                onClick={onOpenManager}
+                className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg text-xs font-semibold bg-white/12 hover:bg-white/20 text-white border border-white/15 transition-colors whitespace-nowrap shrink-0"
+              >
+                <PlusCircle className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Meus Produtos</span>
+              </button>
+            </div>
+
+            <button
+              type="button"
+              onClick={onOpenCart}
+              aria-label={`Abrir sacola de compras (${cartCount} itens)`}
+              className="relative inline-flex items-center justify-center min-w-[42px] min-h-[40px] px-2.5 rounded-lg bg-white/12 hover:bg-white/20 border border-white/15 transition-colors shrink-0"
+            >
+              <ShoppingBag className="w-4 h-4 text-white" aria-hidden="true" />
+              <span className="ml-1.5 inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-md bg-[#110E32] text-[11px] font-bold text-white font-mono tabular-nums">
+                {cartCount}
+              </span>
+            </button>
+          </div>
+
+          {/* Written Storefront Facade Logo directly on top of the deep bluish-purple banner */}
+          <div className="pt-6 pb-16 sm:pt-7 sm:pb-20 text-center">
+            <div className="inline-flex flex-col items-center">
+              <span className="text-[11px] font-medium tracking-[0.22em] uppercase text-indigo-200/85">
+                {store.facadeSubtitle || 'Catálogo Digital'}
+              </span>
+              <div
+                className="mt-1.5 text-3xl sm:text-4xl font-extrabold tracking-tight text-white"
+                style={{ fontFamily: 'var(--font-display)' }}
+              >
+                {store.facadeLogoText}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Circular Emblem positioned lower along the bottom banner seam + Store Info */}
+      <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div className="flex flex-col items-center -mt-10 sm:-mt-11 pb-6">
+          <div className="relative z-10 w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-white border-4 border-white shadow-md overflow-hidden flex items-center justify-center">
+            {store.logoImageUrl ? (
+              <img
+                src={store.logoImageUrl}
+                alt={`Logo de ${store.storeName}`}
+                referrerPolicy="no-referrer"
+                className="w-full h-full object-cover"
+              />
+            ) : (
+              <svg
+                viewBox="0 0 64 64"
+                className="w-14 h-14 sm:w-16 sm:h-16"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+                aria-hidden="true"
+              >
+                <circle
+                  cx="32"
+                  cy="32"
+                  r="27"
+                  stroke="#231B59"
+                  strokeWidth="2.2"
+                  strokeDasharray="3.5 3"
+                />
+                <circle cx="32" cy="32" r="20" stroke="#231B59" strokeWidth="1.5" opacity="0.25" />
+                <path
+                  d="M24 27C24 22.5817 27.5817 19 32 19C36.4183 19 40 22.5817 40 27"
+                  stroke="#231B59"
+                  strokeWidth="2.4"
+                  strokeLinecap="round"
+                />
+                <path
+                  d="M20 27H44L42 43C41.8 44.6 40.5 45.8 38.9 45.8H25.1C23.5 45.8 22.2 44.6 22 43L20 27Z"
+                  fill="#231B59"
+                />
+                <circle cx="28" cy="34" r="1.8" fill="#FFFFFF" />
+                <circle cx="36" cy="34" r="1.8" fill="#FFFFFF" />
+              </svg>
+            )}
+          </div>
+
+          <div className="mt-3 text-center max-w-lg">
+            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
+              {store.storeName}
+            </h1>
+            <p className="mt-1.5 text-sm text-slate-600 leading-relaxed">
+              {store.description}
+            </p>
+
+            <div className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700">
+              <Clock
+                className={`w-3.5 h-3.5 ${store.isOpen ? 'text-emerald-600' : 'text-rose-600'}`}
+                aria-hidden="true"
+              />
+              <span>{store.isOpen ? 'Aberto agora' : 'Fechado no momento'}</span>
+            </div>
+          </div>
+
+          <div className="mt-5 w-full max-w-md border-t border-slate-200/80 pt-3.5 flex items-center justify-center gap-2 text-xs text-slate-600">
+            <ShieldCheck className="w-4 h-4 text-[#231B59] shrink-0" aria-hidden="true" />
+            <span>Pedido mínimo:</span>
+            <span className="font-bold text-slate-900 font-mono tabular-nums">
+              {formatBRL(store.minimumOrder)}
+            </span>
+          </div>
+        </div>
+      </div>
+    </header>
+  );
+};

@@ -1,0 +1,6 @@
+{
+  "name": "PulseChat Digest",
+  "description": "Daily standup and project-channel digest viewer connected to Google Chat that summarizes active threads, decisions, and open questions across spaces.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
