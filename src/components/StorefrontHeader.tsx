@@ -28,14 +28,39 @@ export const StorefrontHeader: React.FC<StorefrontHeaderProps> = ({
             'linear-gradient(135deg, #161340 0%, #231B59 52%, #2E2270 100%)',
         }}
       >
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 opacity-25"
-          style={{
-            backgroundImage:
-              'radial-gradient(circle at 20% 20%, rgba(165, 180, 252, 0.3) 0%, transparent 50%), radial-gradient(circle at 82% 72%, rgba(139, 92, 246, 0.25) 0%, transparent 45%)',
-          }}
-        />
+        {store.facadeImageUrl ? (
+          <>
+            <div className="pointer-events-none absolute inset-x-0 top-14 sm:top-16 bottom-0 flex justify-center overflow-hidden">
+              <div className="relative w-full max-w-[700px] h-full">
+                <img
+                  src={store.facadeImageUrl}
+                  alt=""
+                  aria-hidden="true"
+                  referrerPolicy="no-referrer"
+                  className="w-full h-full object-cover object-[50%_14%]"
+                />
+                {/* Soft top & side feathering so studio edges blend seamlessly into the facade */}
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-0"
+                  style={{
+                    background:
+                      'linear-gradient(180deg, rgba(22, 19, 64, 0.86) 0%, rgba(22, 19, 64, 0.1) 24%, rgba(22, 19, 64, 0.12) 72%, rgba(22, 19, 64, 0.68) 100%), linear-gradient(90deg, #1E1850 0%, rgba(30, 24, 80, 0) 24%, rgba(39, 30, 96, 0) 76%, #271E60 100%), radial-gradient(ellipse 42% 60% at 50% 48%, rgba(22, 19, 64, 0.62) 0%, rgba(22, 19, 64, 0) 100%)',
+                  }}
+                />
+              </div>
+            </div>
+          </>
+        ) : (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 opacity-25"
+            style={{
+              backgroundImage:
+                'radial-gradient(circle at 20% 20%, rgba(165, 180, 252, 0.3) 0%, transparent 50%), radial-gradient(circle at 82% 72%, rgba(139, 92, 246, 0.25) 0%, transparent 45%)',
+            }}
+          />
+        )}
 
         <div className="relative mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           {/* Top Bar matching reference storefront */}
@@ -75,7 +100,7 @@ export const StorefrontHeader: React.FC<StorefrontHeaderProps> = ({
           {/* Written Storefront Facade Logo directly on top of the deep bluish-purple banner */}
           <div className="pt-6 pb-16 sm:pt-7 sm:pb-20 text-center">
             <div className="inline-flex flex-col items-center">
-              <span className="text-[11px] font-medium tracking-[0.22em] uppercase text-indigo-200/85">
+              <span className="text-[10px] sm:text-[11px] font-medium tracking-[0.14em] sm:tracking-[0.22em] uppercase text-indigo-200/90">
                 {store.facadeSubtitle || 'Catálogo Digital'}
               </span>
               <div
@@ -134,8 +159,27 @@ export const StorefrontHeader: React.FC<StorefrontHeaderProps> = ({
           </div>
 
           <div className="mt-3 text-center max-w-lg">
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
-              {store.storeName}
+            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 inline-flex items-center justify-center gap-1.5">
+              <span>{store.storeName.replace(/\.+$/, '')}</span>
+              <svg
+                viewBox="0 0 24 24"
+                className="w-5 h-5 sm:w-6 sm:h-6 shrink-0"
+                role="img"
+                aria-label="Perfil verificado"
+              >
+                <path
+                  d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"
+                  fill="#0095F6"
+                />
+                <path
+                  d="m9 12 2 2 4-4"
+                  stroke="#FFFFFF"
+                  strokeWidth="2.3"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  fill="none"
+                />
+              </svg>
             </h1>
             <p className="mt-1.5 text-sm text-slate-600 leading-relaxed">
               {store.description}

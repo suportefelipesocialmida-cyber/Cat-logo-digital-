@@ -2,12 +2,15 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   addOrIncrementCartItem,
+  buildWhatsAppOrderUrl,
   computeCartSummary,
   filterProducts,
   formatBRL,
+  formatDeliveryAddress,
   getCategories,
   getCategoryCounts,
   groupProductsByCategory,
+  normalizeBrazilWhatsApp,
   updateCartItemQuantity,
   validateProductDraft,
 } from './catalogEngine';
@@ -102,4 +105,40 @@ test('cart helpers increment, update quantities, and check minimum order', () =>
 
   cart = updateCartItemQuantity(cart, 'p1', '4', -2);
   assert.equal(cart.length, 0);
+});
+
+test('formatDeliveryAddress and buildWhatsAppOrderUrl build complete WhatsApp order link', () => {
+  const formatted = formatDeliveryAddress({
+    street: 'Rua das Flores',
+    number: '12',
+    quadra: '04',
+    lote: '18',
+    neighborhood: 'Centro',
+    cep: '74000-000',
+    complement: 'Casa B',
+  });
+  assert.ok(formatted.includes('Rua das Flores, nº 12'));
+  assert.ok(formatted.includes('Qd. 04, Lt. 18'));
+  assert.ok(formatted.includes('Bairro: Centro'));
+  assert.ok(formatted.includes('CEP: 74000-000'));
+
+  assert.equal(normalizeBrazilWhatsApp('62993059765'), '5562993059765');
+
+  const url = buildWhatsAppOrderUrl({
+    storePhone: '62993059765',
+    storeName: 'Moda Infantil',
+    customerName: 'Maria Clara',
+    customerPhone: '62993208226',
+    deliveryMethod: 'delivery',
+    deliveryAddress: formatted,
+    storeAddress: 'Rua das Flores, 240',
+    paymentMethod: 'pix',
+    items: [{ product: SAMPLE_PRODUCTS[0], size: '4', quantity: 1 }],
+    total: 49.9,
+  });
+  assert.ok(url.startsWith('https://wa.me/5562993059765?text='));
+  const decoded = decodeURIComponent(url.split('?text=')[1]);
+  assert.ok(decoded.includes('Maria Clara'));
+  assert.ok(decoded.includes('Qd. 04, Lt. 18'));
+  assert.ok(decoded.includes('Conjunto Infantil Menino Camiseta & Bermuda Sarja'));
 });

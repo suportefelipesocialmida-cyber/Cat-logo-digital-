@@ -3,13 +3,15 @@ import type { ProductItem, StoreConfig } from '../types/catalog';
 export const DEFAULT_STORE_CONFIG: StoreConfig = {
   facadeLogoText: 'Moda Infantil',
   facadeSubtitle: 'Infantil Masculino & Feminino',
-  storeName: 'Moda Infantil.',
+  facadeImageUrl: '/src/assets/images/kids_facade_duo_banner_1796157641550.jpg',
+  storeName: 'Moda Infantil',
   description:
     'Moda infantil masculino e feminino. Conforto, estilo e qualidade para meninos e meninas!',
   aboutStore:
     'Loja especializada em moda infantil masculino e feminino, com peças confortáveis, tecidos leves e ótimo acabamento para o dia a dia e ocasiões especiais.',
   address: 'Rua das Flores, 240 — Centro',
   supportContact: 'WhatsApp: (11) 99999-0000 · atendimento@modainfantil.com',
+  whatsappPhone: '5562993059765',
   openingDays: 'Segunda a Sábado',
   openingHours: '09:00 às 18:00',
   isOpen: true,

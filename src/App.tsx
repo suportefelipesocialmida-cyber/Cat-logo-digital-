@@ -19,9 +19,11 @@ import { AdminLoginModal } from './components/AdminLoginModal';
 import { PromoBannerSlider } from './components/PromoBannerSlider';
 import { CategoryMenuDrawer } from './components/CategoryMenuDrawer';
 import { StoreFooter } from './components/StoreFooter';
+import { FloatingBagButton } from './components/FloatingBagButton';
 
-const STORAGE_STORE_KEY = 'catalogo_digital_store_v4';
+const STORAGE_STORE_KEY = 'catalogo_digital_store_v5';
 const LEGACY_STORE_KEYS = [
+  'catalogo_digital_store_v4',
   'catalogo_digital_store_v3',
   'catalogo_digital_store_v2',
   'catalogo_digital_store_v1',
@@ -66,12 +68,13 @@ function readInitialStoreConfig(): StoreConfig {
     for (const legacyKey of LEGACY_STORE_KEYS) {
       const legacyRaw = window.localStorage.getItem(legacyKey);
       if (!legacyRaw) continue;
-      const parsed = JSON.parse(legacyRaw) as StoreConfig;
+      const parsed = JSON.parse(legacyRaw) as Partial<StoreConfig>;
       const isUntouchedLegacyPromo =
         !parsed.promoImageUrl ||
         parsed.promoImageUrl.includes('promo_fashion_editorial_');
       const hasCustomBranding =
         Boolean(parsed.logoImageUrl) ||
+        Boolean(parsed.facadeImageUrl) ||
         (parsed.facadeLogoText !== 'Estilo Feminino' &&
           parsed.facadeLogoText !== 'Moda Infantil');
       const resolvedPromoImages =
@@ -80,14 +83,20 @@ function readInitialStoreConfig(): StoreConfig {
           : isUntouchedLegacyPromo
             ? DEFAULT_STORE_CONFIG.promoImages
             : [
-                parsed.promoImageUrl,
+                parsed.promoImageUrl || DEFAULT_STORE_CONFIG.promoImages[0],
                 DEFAULT_STORE_CONFIG.promoImages[1],
                 DEFAULT_STORE_CONFIG.promoImages[2],
               ];
-      if (hasCustomBranding) {
+      if (legacyKey === 'catalogo_digital_store_v4' || hasCustomBranding) {
         return {
           ...DEFAULT_STORE_CONFIG,
           ...parsed,
+          storeName:
+            parsed.storeName === 'Moda Infantil.'
+              ? DEFAULT_STORE_CONFIG.storeName
+              : parsed.storeName || DEFAULT_STORE_CONFIG.storeName,
+          facadeImageUrl:
+            parsed.facadeImageUrl ?? DEFAULT_STORE_CONFIG.facadeImageUrl,
           promoImageUrl: resolvedPromoImages[0] || DEFAULT_STORE_CONFIG.promoImageUrl,
           promoImages: resolvedPromoImages,
         };
@@ -141,9 +150,11 @@ export default function App() {
   const [isManagerOpen, setIsManagerOpen] = useState(false);
   const [isLoginOpen, setIsLoginOpen] = useState(false);
   const [adminToken, setAdminToken] = useState<string | null>(null);
+  const [justAddedToBag, setJustAddedToBag] = useState(false);
 
   const searchInputRef = useRef<HTMLInputElement | null>(null);
   const productsSectionRef = useRef<HTMLDivElement | null>(null);
+  const justAddedTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     try {
@@ -186,8 +197,36 @@ export default function App() {
     [cart, store.minimumOrder]
   );
 
+  const triggerAddedFeedback = () => {
+    setJustAddedToBag(true);
+    if (justAddedTimerRef.current) {
+      window.clearTimeout(justAddedTimerRef.current);
+    }
+    justAddedTimerRef.current = window.setTimeout(() => {
+      setJustAddedToBag(false);
+    }, 2600);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (justAddedTimerRef.current) {
+        window.clearTimeout(justAddedTimerRef.current);
+      }
+    };
+  }, []);
+
   const handleAddToCart = (product: ProductItem, size: string, quantity: number) => {
     setCart((prev) => addOrIncrementCartItem(prev, product, size, quantity));
+    triggerAddedFeedback();
+  };
+
+  const handleContinueFromProduct = (
+    product: ProductItem,
+    size: string,
+    quantity: number
+  ) => {
+    setCart((prev) => addOrIncrementCartItem(prev, product, size, quantity));
+    setIsCartOpen(true);
   };
 
   const handleUpdateCartQuantity = (
@@ -428,6 +467,7 @@ export default function App() {
         product={detailProduct}
         onClose={() => setDetailProduct(null)}
         onAddToCart={handleAddToCart}
+        onContinue={handleContinueFromProduct}
       />
 
       <CartDrawer
@@ -435,9 +475,19 @@ export default function App() {
         cart={cart}
         minimumOrder={store.minimumOrder}
         storeName={store.storeName}
+        storeAddress={store.address}
+        storeWhatsappPhone={store.whatsappPhone}
         onClose={() => setIsCartOpen(false)}
         onUpdateQuantity={handleUpdateCartQuantity}
         onClearCart={() => setCart([])}
+      />
+
+      <FloatingBagButton
+        itemCount={cartSummary.itemCount}
+        subtotal={cartSummary.subtotal}
+        visible={!detailProduct && !isCartOpen && !isManagerOpen && !isLoginOpen && !isMenuOpen}
+        justAdded={justAddedToBag}
+        onClick={() => setIsCartOpen(true)}
       />
 
       <CategoryMenuDrawer

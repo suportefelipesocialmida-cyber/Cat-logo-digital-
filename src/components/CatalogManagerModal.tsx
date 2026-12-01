@@ -142,6 +142,17 @@ export const CatalogManagerModal: React.FC<CatalogManagerModalProps> = ({
     }
   };
 
+  const handleFacadeFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const dataUrl = await compressImageFile(file, 1280);
+      setStoreDraft((prev) => ({ ...prev, facadeImageUrl: dataUrl }));
+    } catch {
+      // ignore invalid file
+    }
+  };
+
   const handlePromoSlideFileChange = async (
     slideIndex: number,
     e: React.ChangeEvent<HTMLInputElement>
@@ -596,6 +607,73 @@ export const CatalogManagerModal: React.FC<CatalogManagerModalProps> = ({
                     />
                   </div>
 
+                  <div className="sm:col-span-2 pt-2 border-t border-slate-200/80 space-y-2.5">
+                    <div>
+                      <div className="text-xs font-semibold text-slate-800">
+                        Imagem de Fundo da Fachada
+                      </div>
+                      <p className="text-[11px] text-slate-500 mt-0.5">
+                        Envie a foto que aparece atrás do texto da fachada no topo da loja.
+                      </p>
+                    </div>
+                    <div className="flex flex-col sm:flex-row sm:items-center gap-3 p-3 rounded-lg bg-white border border-slate-200">
+                      <div className="w-28 aspect-video rounded-md border border-slate-200 bg-[#1B1648] overflow-hidden flex items-center justify-center shrink-0">
+                        {storeDraft.facadeImageUrl ? (
+                          <img
+                            src={storeDraft.facadeImageUrl}
+                            alt="Imagem da fachada"
+                            className="w-full h-full object-cover"
+                          />
+                        ) : (
+                          <span className="text-[10px] text-indigo-200 text-center px-1">
+                            Fundo padrão
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="flex-1 min-w-0 space-y-2">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <label className="inline-flex items-center gap-1.5 h-8 px-3 rounded-md bg-slate-50 border border-slate-300 text-xs font-semibold text-slate-800 hover:bg-slate-100 cursor-pointer">
+                            <Upload className="w-3.5 h-3.5 text-[#231B59]" aria-hidden="true" />
+                            <span>Enviar Imagem da Fachada</span>
+                            <input
+                              type="file"
+                              accept="image/*"
+                              aria-label="Enviar imagem de fundo da fachada"
+                              onChange={handleFacadeFileChange}
+                              className="sr-only"
+                            />
+                          </label>
+                          {storeDraft.facadeImageUrl && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setStoreDraft((prev) => ({ ...prev, facadeImageUrl: '' }))
+                              }
+                              className="h-8 px-2.5 rounded-md text-xs text-slate-600 hover:text-rose-600"
+                            >
+                              Remover imagem
+                            </button>
+                          )}
+                        </div>
+
+                        <input
+                          type="text"
+                          aria-label="Link da imagem de fundo da fachada"
+                          value={storeDraft.facadeImageUrl ?? ''}
+                          onChange={(e) =>
+                            setStoreDraft((prev) => ({
+                              ...prev,
+                              facadeImageUrl: e.target.value,
+                            }))
+                          }
+                          placeholder="Ou cole o link da imagem de fundo da fachada"
+                          className="w-full h-8 px-2.5 rounded-md border border-slate-200 bg-slate-50/60 text-xs text-slate-800 focus:outline-none focus:border-[#231B59]"
+                        />
+                      </div>
+                    </div>
+                  </div>
+
                   <div className="sm:col-span-2 flex items-center gap-4 pt-1">
                     <div className="w-16 h-16 rounded-full border-2 border-slate-300 bg-white overflow-hidden flex items-center justify-center shrink-0">
                       {storeDraft.logoImageUrl ? (
@@ -902,6 +980,28 @@ export const CatalogManagerModal: React.FC<CatalogManagerModalProps> = ({
                       }
                       placeholder="Ex: WhatsApp: (11) 99999-0000 · atendimento@..."
                       className="w-full h-10 px-3 rounded-lg border border-slate-300 bg-white text-sm text-slate-900"
+                    />
+                  </div>
+
+                  <div className="sm:col-span-2">
+                    <label
+                      htmlFor="store-whatsapp"
+                      className="block text-xs font-semibold text-slate-700 mb-1"
+                    >
+                      WhatsApp para Receber Pedidos (com DDD)
+                    </label>
+                    <input
+                      id="store-whatsapp"
+                      type="tel"
+                      value={storeDraft.whatsappPhone ?? ''}
+                      onChange={(e) =>
+                        setStoreDraft((prev) => ({
+                          ...prev,
+                          whatsappPhone: e.target.value,
+                        }))
+                      }
+                      placeholder="Ex: 62993059765"
+                      className="w-full h-10 px-3 rounded-lg border border-slate-300 bg-white text-sm text-slate-900 font-mono"
                     />
                   </div>
 

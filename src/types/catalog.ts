@@ -1,11 +1,13 @@
 export interface StoreConfig {
   facadeLogoText: string;
   facadeSubtitle: string;
+  facadeImageUrl: string;
   storeName: string;
   description: string;
   aboutStore: string;
   address: string;
   supportContact: string;
+  whatsappPhone: string;
   openingDays: string;
   openingHours: string;
   isOpen: boolean;

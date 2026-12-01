@@ -166,3 +166,106 @@ export function computeCartSummary(
     remainingForMinimum,
   };
 }
+
+export interface DeliveryAddressParts {
+  street: string;
+  number?: string;
+  quadra?: string;
+  lote?: string;
+  neighborhood: string;
+  cep: string;
+  complement?: string;
+}
+
+export function formatDeliveryAddress(parts: DeliveryAddressParts): string {
+  const segments: string[] = [];
+  const street = parts.street.trim();
+  const number = parts.number?.trim();
+  const quadra = parts.quadra?.trim();
+  const lote = parts.lote?.trim();
+  const neighborhood = parts.neighborhood.trim();
+  const cep = parts.cep.trim();
+  const complement = parts.complement?.trim();
+
+  if (street) {
+    segments.push(number ? `${street}, nº ${number}` : street);
+  }
+  if (quadra || lote) {
+    const ql = [quadra ? `Qd. ${quadra}` : '', lote ? `Lt. ${lote}` : '']
+      .filter(Boolean)
+      .join(', ');
+    if (ql) segments.push(ql);
+  }
+  if (neighborhood) {
+    segments.push(`Bairro: ${neighborhood}`);
+  }
+  if (cep) {
+    segments.push(`CEP: ${cep}`);
+  }
+  if (complement) {
+    segments.push(`Compl.: ${complement}`);
+  }
+  return segments.join(' · ');
+}
+
+export function normalizeBrazilWhatsApp(rawPhone: string): string {
+  const digits = rawPhone.replace(/\D/g, '');
+  if (!digits) return '';
+  if (digits.startsWith('55') && digits.length >= 12) {
+    return digits;
+  }
+  if (digits.length >= 10 && digits.length <= 11) {
+    return `55${digits}`;
+  }
+  return digits;
+}
+
+export interface WhatsAppOrderPayload {
+  storePhone: string;
+  storeName: string;
+  customerName: string;
+  customerPhone: string;
+  deliveryMethod: 'delivery' | 'pickup';
+  deliveryAddress: string;
+  storeAddress: string;
+  paymentMethod: 'pix' | 'card' | 'cash';
+  items: CartItem[];
+  total: number;
+}
+
+export function buildWhatsAppOrderUrl(payload: WhatsAppOrderPayload): string {
+  const phone = normalizeBrazilWhatsApp(payload.storePhone) || '5562993059765';
+  const paymentLabel =
+    payload.paymentMethod === 'pix'
+      ? 'Pix'
+      : payload.paymentMethod === 'card'
+        ? 'Cartão'
+        : 'Dinheiro';
+
+  const itemLines = payload.items.map(
+    (item) =>
+      `• ${item.quantity}x ${item.product.name} (Tam: ${item.size}) — ${formatBRL(
+        item.product.price * item.quantity
+      )}`
+  );
+
+  const deliveryLine =
+    payload.deliveryMethod === 'delivery'
+      ? `Entrega: ${payload.deliveryAddress}`
+      : `Retirada na loja: ${payload.storeAddress}`;
+
+  const message = [
+    `*Novo Pedido — ${payload.storeName.replace(/\.+$/, '')}*`,
+    '',
+    '*Itens do Pedido:*',
+    ...itemLines,
+    '',
+    `*Total:* ${formatBRL(payload.total)}`,
+    `*Pagamento:* ${paymentLabel}`,
+    `*Cliente:* ${payload.customerName.trim()}`,
+    `*WhatsApp:* ${payload.customerPhone.trim()}`,
+    `*${deliveryLine}*`,
+  ].join('\n');
+
+  return `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
+}
