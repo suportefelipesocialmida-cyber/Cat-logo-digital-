@@ -3,9 +3,13 @@ import type { StoreConfig } from '../types/catalog';
 
 interface PromoBannerSliderProps {
   store: StoreConfig;
+  imagesReady?: boolean;
 }
 
-export const PromoBannerSlider: React.FC<PromoBannerSliderProps> = ({ store }) => {
+export const PromoBannerSlider: React.FC<PromoBannerSliderProps> = ({
+  store,
+  imagesReady = true,
+}) => {
   const slides = useMemo(() => {
     const list = (store.promoImages || [])
       .map((url) => url.trim())
@@ -49,9 +53,11 @@ export const PromoBannerSlider: React.FC<PromoBannerSliderProps> = ({ store }) =
       onMouseLeave={() => setIsPaused(false)}
     >
       {slides.length > 0 && (
-        <div className="relative -mx-4 sm:mx-0 overflow-hidden sm:rounded-xl bg-slate-100">
+        <div className="relative -mx-4 sm:mx-0 overflow-hidden sm:rounded-xl bg-slate-200/70">
           <div
-            className="flex transition-transform duration-500 ease-out"
+            className={`flex transition-all duration-300 ease-out ${
+              imagesReady ? 'opacity-100' : 'opacity-0'
+            }`}
             style={{ transform: `translateX(-${activeIndex * 100}%)` }}
           >
             {slides.map((src, idx) => (
@@ -62,6 +68,9 @@ export const PromoBannerSlider: React.FC<PromoBannerSliderProps> = ({ store }) =
                 <img
                   src={src}
                   alt={`${store.promoHighlight || 'Promoção'} — Imagem ${idx + 1}`}
+                  loading="eager"
+                  decoding="sync"
+                  fetchPriority={idx === 0 ? 'high' : 'auto'}
                   referrerPolicy="no-referrer"
                   className="w-full h-full object-cover"
                 />

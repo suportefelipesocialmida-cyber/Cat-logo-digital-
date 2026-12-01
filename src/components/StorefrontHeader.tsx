@@ -6,6 +6,7 @@ import { formatBRL } from '../utils/catalogEngine';
 interface StorefrontHeaderProps {
   store: StoreConfig;
   cartCount: number;
+  imagesReady?: boolean;
   onOpenMenu: () => void;
   onOpenManager: () => void;
   onOpenCart: () => void;
@@ -14,6 +15,7 @@ interface StorefrontHeaderProps {
 export const StorefrontHeader: React.FC<StorefrontHeaderProps> = ({
   store,
   cartCount,
+  imagesReady = true,
   onOpenMenu,
   onOpenManager,
   onOpenCart,
@@ -22,49 +24,15 @@ export const StorefrontHeader: React.FC<StorefrontHeaderProps> = ({
     <header className="bg-white border-b border-slate-200/80">
       {/* Top deep bluish-purple / dark indigo-navy facade banner */}
       <div
-        className="relative overflow-hidden text-white"
+        className="text-white"
         style={{
           background:
             'linear-gradient(135deg, #161340 0%, #231B59 52%, #2E2270 100%)',
         }}
       >
-        {store.facadeImageUrl ? (
-          <>
-            <div className="pointer-events-none absolute inset-x-0 top-14 sm:top-16 bottom-0 flex justify-center overflow-hidden">
-              <div className="relative w-full max-w-[700px] h-full">
-                <img
-                  src={store.facadeImageUrl}
-                  alt=""
-                  aria-hidden="true"
-                  referrerPolicy="no-referrer"
-                  className="w-full h-full object-cover object-[50%_14%]"
-                />
-                {/* Soft top & side feathering so studio edges blend seamlessly into the facade */}
-                <div
-                  aria-hidden="true"
-                  className="absolute inset-0"
-                  style={{
-                    background:
-                      'linear-gradient(180deg, rgba(22, 19, 64, 0.86) 0%, rgba(22, 19, 64, 0.1) 24%, rgba(22, 19, 64, 0.12) 72%, rgba(22, 19, 64, 0.68) 100%), linear-gradient(90deg, #1E1850 0%, rgba(30, 24, 80, 0) 24%, rgba(39, 30, 96, 0) 76%, #271E60 100%), radial-gradient(ellipse 42% 60% at 50% 48%, rgba(22, 19, 64, 0.62) 0%, rgba(22, 19, 64, 0) 100%)',
-                  }}
-                />
-              </div>
-            </div>
-          </>
-        ) : (
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 opacity-25"
-            style={{
-              backgroundImage:
-                'radial-gradient(circle at 20% 20%, rgba(165, 180, 252, 0.3) 0%, transparent 50%), radial-gradient(circle at 82% 72%, rgba(139, 92, 246, 0.25) 0%, transparent 45%)',
-            }}
-          />
-        )}
-
-        <div className="relative mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-          {/* Top Bar matching reference storefront */}
-          <div className="flex items-center justify-between gap-4 pt-3.5 pb-3 border-b border-white/10">
+        {/* Top Bar strictly above the horizontal divider */}
+        <div className="relative z-10 border-b border-white/10">
+          <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4 pt-3.5 pb-3">
             <div className="flex items-center gap-3 shrink-0">
               <button
                 type="button"
@@ -96,9 +64,51 @@ export const StorefrontHeader: React.FC<StorefrontHeaderProps> = ({
               </span>
             </button>
           </div>
+        </div>
+
+        {/* Facade Hero strictly from the divider downward */}
+        <div className="relative overflow-hidden">
+          {store.facadeImageUrl ? (
+            <div
+              className={`pointer-events-none absolute inset-0 flex justify-center overflow-hidden transition-opacity duration-200 ${
+                imagesReady ? 'opacity-100' : 'opacity-0'
+              }`}
+            >
+              <div className="relative w-full max-w-[700px] h-full">
+                <img
+                  src={store.facadeImageUrl}
+                  alt=""
+                  aria-hidden="true"
+                  loading="eager"
+                  decoding="sync"
+                  fetchPriority="high"
+                  referrerPolicy="no-referrer"
+                  className="w-full h-full object-cover object-[50%_10%]"
+                />
+                {/* Soft horizontal & center readability scrim without any top band above divider */}
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-0"
+                  style={{
+                    background:
+                      'linear-gradient(180deg, rgba(22, 19, 64, 0.08) 0%, rgba(22, 19, 64, 0.06) 68%, rgba(22, 19, 64, 0.58) 100%), linear-gradient(90deg, #1E1850 0%, rgba(30, 24, 80, 0) 24%, rgba(39, 30, 96, 0) 76%, #271E60 100%), radial-gradient(ellipse 42% 64% at 50% 48%, rgba(22, 19, 64, 0.62) 0%, rgba(22, 19, 64, 0) 100%)',
+                  }}
+                />
+              </div>
+            </div>
+          ) : (
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 opacity-25"
+              style={{
+                backgroundImage:
+                  'radial-gradient(circle at 20% 20%, rgba(165, 180, 252, 0.3) 0%, transparent 50%), radial-gradient(circle at 82% 72%, rgba(139, 92, 246, 0.25) 0%, transparent 45%)',
+              }}
+            />
+          )}
 
           {/* Written Storefront Facade Logo directly on top of the deep bluish-purple banner */}
-          <div className="pt-6 pb-16 sm:pt-7 sm:pb-20 text-center">
+          <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 pt-6 pb-16 sm:pt-7 sm:pb-20 text-center">
             <div className="inline-flex flex-col items-center">
               <span className="text-[10px] sm:text-[11px] font-medium tracking-[0.14em] sm:tracking-[0.22em] uppercase text-indigo-200/90">
                 {store.facadeSubtitle || 'Catálogo Digital'}
@@ -122,8 +132,12 @@ export const StorefrontHeader: React.FC<StorefrontHeaderProps> = ({
               <img
                 src={store.logoImageUrl}
                 alt={`Logo de ${store.storeName}`}
+                loading="eager"
+                decoding="sync"
                 referrerPolicy="no-referrer"
-                className="w-full h-full object-cover"
+                className={`w-full h-full object-cover transition-opacity duration-200 ${
+                  imagesReady ? 'opacity-100' : 'opacity-0'
+                }`}
               />
             ) : (
               <svg

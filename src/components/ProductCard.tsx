@@ -5,11 +5,13 @@ import { formatBRL } from '../utils/catalogEngine';
 
 interface ProductCardProps {
   product: ProductItem;
+  imagesReady?: boolean;
   onOpenDetails: (product: ProductItem) => void;
 }
 
 export const ProductCard: React.FC<ProductCardProps> = ({
   product,
+  imagesReady = true,
   onOpenDetails,
 }) => {
   const [imgFailed, setImgFailed] = useState(false);
@@ -20,14 +22,18 @@ export const ProductCard: React.FC<ProductCardProps> = ({
       className="bg-white border border-slate-200/90 rounded-xl overflow-hidden flex flex-col justify-between transition-all duration-150 hover:-translate-y-0.5 hover:shadow-md"
     >
       {/* 3:4 Product Image with bottom scrim & title overlay matching attached mockup */}
-      <div className="relative aspect-[3/4] w-full bg-slate-100 overflow-hidden">
+      <div className="relative aspect-[3/4] w-full bg-slate-200/70 overflow-hidden">
         {product.imageUrl && !imgFailed ? (
           <img
             src={product.imageUrl}
             alt={product.name}
+            loading="eager"
+            decoding="sync"
             referrerPolicy="no-referrer"
             onError={() => setImgFailed(true)}
-            className="w-full h-full object-cover"
+            className={`w-full h-full object-cover transition-opacity duration-200 ${
+              imagesReady ? 'opacity-100' : 'opacity-0'
+            }`}
           />
         ) : (
           <div className="w-full h-full bg-gradient-to-br from-[#231B59]/15 to-[#2E2270]/25 flex flex-col items-center justify-center p-4 text-center">

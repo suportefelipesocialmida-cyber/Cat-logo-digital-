@@ -151,10 +151,69 @@ export default function App() {
   const [isLoginOpen, setIsLoginOpen] = useState(false);
   const [adminToken, setAdminToken] = useState<string | null>(null);
   const [justAddedToBag, setJustAddedToBag] = useState(false);
+  const [imagesReady, setImagesReady] = useState(false);
 
   const searchInputRef = useRef<HTMLInputElement | null>(null);
   const productsSectionRef = useRef<HTMLDivElement | null>(null);
   const justAddedTimerRef = useRef<number | null>(null);
+  const initialPreloadedRef = useRef(false);
+
+  useEffect(() => {
+    if (initialPreloadedRef.current) return;
+    initialPreloadedRef.current = true;
+
+    const urls = Array.from(
+      new Set(
+        [
+          store.facadeImageUrl,
+          store.logoImageUrl,
+          ...(store.promoImages || []),
+          store.promoImageUrl,
+          ...products.map((p) => p.imageUrl),
+        ]
+          .map((u) => (u || '').trim())
+          .filter(Boolean)
+      )
+    );
+
+    if (urls.length === 0) {
+      setImagesReady(true);
+      return;
+    }
+
+    let settled = false;
+    const finish = () => {
+      if (!settled) {
+        settled = true;
+        setImagesReady(true);
+      }
+    };
+
+    const timeoutId = window.setTimeout(finish, 900);
+
+    Promise.all(
+      urls.map(
+        (url) =>
+          new Promise<void>((resolve) => {
+            const img = new window.Image();
+            img.onload = () => {
+              if (typeof img.decode === 'function') {
+                img.decode().catch(() => {}).finally(resolve);
+              } else {
+                resolve();
+              }
+            };
+            img.onerror = () => resolve();
+            img.src = url;
+          })
+      )
+    ).then(() => {
+      window.clearTimeout(timeoutId);
+      finish();
+    });
+
+    return () => window.clearTimeout(timeoutId);
+  }, []);
 
   useEffect(() => {
     try {
@@ -304,6 +363,7 @@ export default function App() {
       <StorefrontHeader
         store={store}
         cartCount={cartSummary.itemCount}
+        imagesReady={imagesReady}
         onOpenMenu={() => setIsMenuOpen(true)}
         onOpenManager={handleRequestOpenManager}
         onOpenCart={() => setIsCartOpen(true)}
@@ -345,7 +405,9 @@ export default function App() {
           </section>
 
           {/* Integrated 3-image auto-sliding promo banner + divider line */}
-          {store.promoEnabled && <PromoBannerSlider store={store} />}
+          {store.promoEnabled && (
+            <PromoBannerSlider store={store} imagesReady={imagesReady} />
+          )}
 
           {/* Category Tabs */}
           <section aria-label="Filtrar por categoria">
@@ -449,6 +511,7 @@ export default function App() {
                       <ProductCard
                         key={product.id}
                         product={product}
+                        imagesReady={imagesReady}
                         onOpenDetails={(item) => setDetailProduct(item)}
                       />
                     ))}

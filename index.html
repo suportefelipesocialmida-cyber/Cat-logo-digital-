@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="pt-BR">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -9,13 +9,37 @@
     <meta property="og:description" content="Catálogo digital de moda infantil, masculino e feminino com busca rápida, promoções e sacola de pedidos." />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preload" as="image" href="/src/assets/images/kids_facade_duo_banner_1796157641550.jpg" fetchpriority="high" />
+    <link rel="preload" as="image" href="/src/assets/images/promo_kids_fashion_1796152475805.jpg" fetchpriority="high" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+      rel="stylesheet"
+      media="print"
+      onload="this.media='all'"
+    />
+    <noscript>
+      <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+    </noscript>
   </head>
-  <body>
-    <div id="root"></div>
+  <body style="margin:0;background-color:#f6f7fb;color:#111322;font-family:system-ui,-apple-system,sans-serif;">
+    <div id="root">
+      <div style="min-height:100vh;display:flex;flex-direction:column;background:#f6f7fb;">
+        <header style="background:#ffffff;border-bottom:1px solid rgba(226,232,240,0.8);">
+          <div style="background:linear-gradient(135deg,#161340 0%,#231B59 52%,#2E2270 100%);color:#ffffff;">
+            <div style="height:64px;border-bottom:1px solid rgba(255,255,255,0.1);"></div>
+            <div style="padding:28px 16px 68px;text-align:center;">
+              <div style="font-size:11px;letter-spacing:0.18em;text-transform:uppercase;color:rgba(199,210,254,0.9);">Infantil Masculino &amp; Feminino</div>
+              <div style="margin-top:6px;font-size:32px;font-weight:800;letter-spacing:-0.02em;">Moda Infantil</div>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:center;margin-top:-42px;padding-bottom:24px;">
+            <div style="width:84px;height:84px;border-radius:9999px;background:#ffffff;border:4px solid #ffffff;box-shadow:0 4px 12px rgba(15,23,42,0.1);"></div>
+          </div>
+        </header>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
-
