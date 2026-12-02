@@ -1,5 +1,5 @@
 import React from 'react';
-import { Clock, Menu, PlusCircle, ShieldCheck, ShoppingBag } from 'lucide-react';
+import { ChevronsDown, Clock, Menu, ShieldCheck, ShoppingBag } from 'lucide-react';
 import type { StoreConfig } from '../types/catalog';
 import { formatBRL } from '../utils/catalogEngine';
 
@@ -8,8 +8,8 @@ interface StorefrontHeaderProps {
   cartCount: number;
   imagesReady?: boolean;
   onOpenMenu: () => void;
-  onOpenManager: () => void;
   onOpenCart: () => void;
+  onScrollToCatalog: () => void;
 }
 
 export const StorefrontHeader: React.FC<StorefrontHeaderProps> = ({
@@ -17,8 +17,8 @@ export const StorefrontHeader: React.FC<StorefrontHeaderProps> = ({
   cartCount,
   imagesReady = true,
   onOpenMenu,
-  onOpenManager,
   onOpenCart,
+  onScrollToCatalog,
 }) => {
   return (
     <header className="bg-white border-b border-slate-200/80">
@@ -33,35 +33,27 @@ export const StorefrontHeader: React.FC<StorefrontHeaderProps> = ({
         {/* Top Bar strictly above the horizontal divider */}
         <div className="relative z-10 border-b border-white/10">
           <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4 pt-3.5 pb-3">
-            <div className="flex items-center gap-3 shrink-0">
-              <button
-                type="button"
-                onClick={onOpenMenu}
-                aria-label="Abrir menu de categorias"
-                className="min-w-[40px] min-h-[40px] -ml-1.5 rounded-lg flex items-center justify-center text-white/90 hover:text-white hover:bg-white/10 transition-colors"
-              >
-                <Menu className="w-5 h-5" aria-hidden="true" />
-              </button>
-              <button
-                type="button"
-                onClick={onOpenManager}
-                className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg text-xs font-semibold bg-white/12 hover:bg-white/20 text-white border border-white/15 transition-colors whitespace-nowrap shrink-0"
-              >
-                <PlusCircle className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Meus Produtos</span>
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={onOpenMenu}
+              aria-label="Abrir menu de categorias"
+              className="min-w-[40px] min-h-[40px] -ml-1.5 rounded-lg flex items-center justify-center text-white/90 hover:text-white hover:bg-white/10 transition-colors"
+            >
+              <Menu className="w-5 h-5" aria-hidden="true" />
+            </button>
 
             <button
               type="button"
               onClick={onOpenCart}
               aria-label={`Abrir sacola de compras (${cartCount} itens)`}
-              className="relative inline-flex items-center justify-center min-w-[42px] min-h-[40px] px-2.5 rounded-lg bg-white/12 hover:bg-white/20 border border-white/15 transition-colors shrink-0"
+              className="relative min-w-[40px] min-h-[40px] -mr-1.5 rounded-lg inline-flex items-center justify-center text-white/95 hover:text-white hover:bg-white/10 transition-colors shrink-0"
             >
-              <ShoppingBag className="w-4 h-4 text-white" aria-hidden="true" />
-              <span className="ml-1.5 inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-md bg-[#110E32] text-[11px] font-bold text-white font-mono tabular-nums">
-                {cartCount}
-              </span>
+              <ShoppingBag className="w-5 h-5" aria-hidden="true" />
+              {cartCount > 0 && (
+                <span className="absolute top-0.5 right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#25D366] text-white text-[10px] font-bold font-mono tabular-nums flex items-center justify-center shadow-sm ring-2 ring-[#1B1648]">
+                  {cartCount}
+                </span>
+              )}
             </button>
           </div>
         </div>
@@ -206,9 +198,26 @@ export const StorefrontHeader: React.FC<StorefrontHeaderProps> = ({
               />
               <span>{store.isOpen ? 'Aberto agora' : 'Fechado no momento'}</span>
             </div>
+
+            <div className="mt-4 flex justify-center">
+              <a
+                href="#catalog-start"
+                onClick={(e) => {
+                  e.preventDefault();
+                  onScrollToCatalog();
+                }}
+                className="group inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-xl bg-[#231B59] hover:bg-[#161340] active:scale-[0.98] text-white text-xs sm:text-sm font-semibold shadow-sm shadow-[#231B59]/20 transition-all duration-200 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#231B59]"
+              >
+                <span>Ver catálogos e produtos</span>
+                <ChevronsDown
+                  className="w-4 h-4 text-indigo-200 motion-safe:animate-[catalog-arrow-nudge_1.8s_ease-in-out_infinite] group-hover:translate-y-0.5 transition-transform"
+                  aria-hidden="true"
+                />
+              </a>
+            </div>
           </div>
 
-          <div className="mt-5 w-full max-w-md border-t border-slate-200/80 pt-3.5 flex items-center justify-center gap-2 text-xs text-slate-600">
+          <div className="mt-4 w-full max-w-md border-t border-slate-200/80 pt-3.5 flex items-center justify-center gap-2 text-xs text-slate-600">
             <ShieldCheck className="w-4 h-4 text-[#231B59] shrink-0" aria-hidden="true" />
             <span>Pedido mínimo:</span>
             <span className="font-bold text-slate-900 font-mono tabular-nums">

@@ -1,5 +1,5 @@
 import React from 'react';
-import { ChevronRight, Grid2X2, Tag, X } from 'lucide-react';
+import { ChevronRight, Grid2X2, PlusCircle, Tag, X } from 'lucide-react';
 import type { ProductItem, StoreConfig } from '../types/catalog';
 import { getCategoryCounts } from '../utils/catalogEngine';
 
@@ -9,6 +9,7 @@ interface CategoryMenuDrawerProps {
   products: ProductItem[];
   selectedCategory: string;
   onSelectCategory: (category: string) => void;
+  onOpenManager: () => void;
   onClose: () => void;
 }
 
@@ -18,6 +19,7 @@ export const CategoryMenuDrawer: React.FC<CategoryMenuDrawerProps> = ({
   products,
   selectedCategory,
   onSelectCategory,
+  onOpenManager,
   onClose,
 }) => {
   if (!isOpen) return null;
@@ -41,7 +43,7 @@ export const CategoryMenuDrawer: React.FC<CategoryMenuDrawerProps> = ({
       <aside className="relative z-10 w-full max-w-sm bg-white h-full shadow-2xl border-r border-slate-200 flex flex-col overflow-hidden">
         {/* Header matching storefront palette */}
         <div
-          className="px-5 py-5 text-white flex items-center justify-between gap-3"
+          className="px-5 py-5 text-white flex items-start justify-between gap-3"
           style={{
             background:
               'linear-gradient(135deg, #161340 0%, #231B59 52%, #2E2270 100%)',
@@ -54,13 +56,24 @@ export const CategoryMenuDrawer: React.FC<CategoryMenuDrawerProps> = ({
             <h2 id="category-menu-drawer-title" className="text-lg font-bold mt-0.5">
               {store.facadeLogoText || store.storeName}
             </h2>
+            <button
+              type="button"
+              onClick={() => {
+                onClose();
+                onOpenManager();
+              }}
+              className="mt-3 inline-flex items-center gap-1.5 h-9 px-3 rounded-lg text-xs font-semibold bg-white/12 hover:bg-white/20 text-white border border-white/15 transition-colors whitespace-nowrap shrink-0"
+            >
+              <PlusCircle className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Meus Produtos</span>
+            </button>
           </div>
 
           <button
             type="button"
             onClick={onClose}
             aria-label="Fechar menu de categorias"
-            className="w-9 h-9 rounded-lg flex items-center justify-center text-indigo-100 hover:bg-white/15"
+            className="w-9 h-9 rounded-lg flex items-center justify-center text-indigo-100 hover:bg-white/15 shrink-0"
           >
             <X className="w-5 h-5" aria-hidden="true" />
           </button>

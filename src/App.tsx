@@ -20,6 +20,7 @@ import { PromoBannerSlider } from './components/PromoBannerSlider';
 import { CategoryMenuDrawer } from './components/CategoryMenuDrawer';
 import { StoreFooter } from './components/StoreFooter';
 import { FloatingBagButton } from './components/FloatingBagButton';
+import { FloatingWhatsAppButton } from './components/FloatingWhatsAppButton';
 
 const STORAGE_STORE_KEY = 'catalogo_digital_store_v5';
 const LEGACY_STORE_KEYS = [
@@ -151,9 +152,10 @@ export default function App() {
   const [isLoginOpen, setIsLoginOpen] = useState(false);
   const [adminToken, setAdminToken] = useState<string | null>(null);
   const [justAddedToBag, setJustAddedToBag] = useState(false);
-  const [imagesReady, setImagesReady] = useState(false);
+  const imagesReady = true;
 
   const searchInputRef = useRef<HTMLInputElement | null>(null);
+  const catalogSectionRef = useRef<HTMLElement | null>(null);
   const productsSectionRef = useRef<HTMLDivElement | null>(null);
   const justAddedTimerRef = useRef<number | null>(null);
   const initialPreloadedRef = useRef(false);
@@ -176,43 +178,10 @@ export default function App() {
       )
     );
 
-    if (urls.length === 0) {
-      setImagesReady(true);
-      return;
-    }
-
-    let settled = false;
-    const finish = () => {
-      if (!settled) {
-        settled = true;
-        setImagesReady(true);
-      }
-    };
-
-    const timeoutId = window.setTimeout(finish, 900);
-
-    Promise.all(
-      urls.map(
-        (url) =>
-          new Promise<void>((resolve) => {
-            const img = new window.Image();
-            img.onload = () => {
-              if (typeof img.decode === 'function') {
-                img.decode().catch(() => {}).finally(resolve);
-              } else {
-                resolve();
-              }
-            };
-            img.onerror = () => resolve();
-            img.src = url;
-          })
-      )
-    ).then(() => {
-      window.clearTimeout(timeoutId);
-      finish();
+    urls.forEach((url) => {
+      const img = new window.Image();
+      img.src = url;
     });
-
-    return () => window.clearTimeout(timeoutId);
   }, []);
 
   useEffect(() => {
@@ -331,6 +300,18 @@ export default function App() {
     setIsManagerOpen(true);
   };
 
+  const scrollToCatalogStart = () => {
+    window.requestAnimationFrame(() => {
+      const prefersReduced =
+        typeof window !== 'undefined' &&
+        window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      catalogSectionRef.current?.scrollIntoView({
+        behavior: prefersReduced ? 'auto' : 'smooth',
+        block: 'start',
+      });
+    });
+  };
+
   const scrollToProductsSection = () => {
     window.requestAnimationFrame(() => {
       const prefersReduced =
@@ -365,8 +346,8 @@ export default function App() {
         cartCount={cartSummary.itemCount}
         imagesReady={imagesReady}
         onOpenMenu={() => setIsMenuOpen(true)}
-        onOpenManager={handleRequestOpenManager}
         onOpenCart={() => setIsCartOpen(true)}
+        onScrollToCatalog={scrollToCatalogStart}
       />
 
       <main className="flex-1">
@@ -410,7 +391,12 @@ export default function App() {
           )}
 
           {/* Category Tabs */}
-          <section aria-label="Filtrar por categoria">
+          <section
+            id="catalog-start"
+            ref={catalogSectionRef}
+            aria-label="Filtrar por categoria"
+            className="scroll-mt-4"
+          >
             <div className="flex items-center gap-2 overflow-x-auto pb-1">
               <button
                 type="button"
@@ -553,12 +539,19 @@ export default function App() {
         onClick={() => setIsCartOpen(true)}
       />
 
+      <FloatingWhatsAppButton
+        phone={store.whatsappPhone}
+        storeName={store.storeName}
+        visible={!detailProduct && !isCartOpen && !isManagerOpen && !isLoginOpen && !isMenuOpen}
+      />
+
       <CategoryMenuDrawer
         isOpen={isMenuOpen}
         store={store}
         products={products}
         selectedCategory={selectedCategory}
         onSelectCategory={handleSelectCategoryFromMenu}
+        onOpenManager={handleRequestOpenManager}
         onClose={() => setIsMenuOpen(false)}
       />
 
