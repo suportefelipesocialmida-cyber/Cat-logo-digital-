@@ -395,7 +395,7 @@ export default function App() {
             id="catalog-start"
             ref={catalogSectionRef}
             aria-label="Filtrar por categoria"
-            className="scroll-mt-4"
+            className="scroll-mt-18"
           >
             <div className="flex items-center gap-2 overflow-x-auto pb-1">
               <button
@@ -430,7 +430,7 @@ export default function App() {
           <div
             ref={productsSectionRef}
             id="catalog-products-section"
-            className="scroll-mt-4 space-y-6"
+            className="scroll-mt-18 space-y-6"
           >
             {searchQuery.trim() && (
               <div className="flex items-center justify-between gap-3 text-xs text-slate-600 border-b border-slate-200/80 pb-2">
